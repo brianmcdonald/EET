@@ -159,7 +159,7 @@ except ImportError:
                 <head><title>Dashboard</title></head>
                 <body>
                     <h1>Dashboard</h1>
-                    <p>Marimo not installed. Run: <code>uv pip install marimo</code></p>
+                    <p>Marimo not installed. Run: <code>uv sync</code></p>
                 </body>
             </html>
         """)

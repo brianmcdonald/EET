@@ -56,10 +56,7 @@ cd EET
 ### Option A: Using UV (Recommended)
 
 ```bash
-# Install Python dependencies
-uv pip install -e .
-
-# Or install from pyproject.toml
+# Install Python dependencies (creates .venv automatically)
 uv sync
 ```
 
@@ -257,7 +254,7 @@ uvicorn app.main:app --reload --port 8001
 
 ```bash
 # Reinstall Python dependencies
-uv pip install -e .
+uv sync
 
 # Or with venv
 source venv/bin/activate

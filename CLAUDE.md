@@ -25,10 +25,14 @@ EET/
 │   ├── package.json    # Node dependencies
 │   ├── vite.config.ts  # Vite configuration
 │   └── tsconfig.json   # TypeScript configuration
-├── backend/            # FastAPI backend application
+├── backend/            # Legacy standalone FastAPI backend
 │   ├── main.py         # FastAPI application
-│   ├── pixi.toml       # Pixi project configuration
-│   └── pixi.lock       # Pixi lock file
+│   └── pyproject.toml  # Python project configuration
+├── app/                # Unified FastAPI application (uses UV)
+│   ├── main.py         # Main FastAPI app with all routes
+│   ├── models.py       # Pydantic models
+│   └── dashboard.py    # Marimo dashboard app
+├── pyproject.toml      # Python project configuration (UV)
 └── CLAUDE.md           # This file
 ```
 
@@ -48,20 +52,17 @@ cp .env.local.example .env.local
 npm install
 ```
 
-2. **Backend Setup:**
+2. **Backend Setup (from repository root):**
 ```bash
-cd backend
-
-# Install dependencies via pixi
-pixi install
+# Install dependencies via uv (creates .venv automatically)
+uv sync
 ```
 
 ### Running the Application
 
-**Start Backend (Terminal 1):**
+**Start Backend (Terminal 1, from repository root):**
 ```bash
-cd backend
-pixi run uvicorn main:app --reload
+uv run uvicorn app.main:app --reload
 # Server will run on http://localhost:8000
 ```
 
@@ -86,7 +87,7 @@ npm run preview
 **Backend:**
 ```bash
 # Run with specific host/port
-pixi run uvicorn main:app --host 0.0.0.0 --port 8000
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 ## Architecture

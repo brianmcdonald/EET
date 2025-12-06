@@ -11,8 +11,10 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://eet-add.dtm.report",  # Production frontend
-        "http://localhost:5173",        # Local development
+        "https://eet.dtm.report",       # Production frontend
+        "https://eet-add.dtm.report",   # Legacy production frontend
+        "http://localhost:5173",        # Vite local development
+        "http://localhost:3000",        # Next.js local development
     ],
     allow_credentials=True,
     allow_methods=["*"],

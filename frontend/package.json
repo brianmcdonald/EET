@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@google/genai": "^0.14.0",
     "@mui/material": "^7.3.4",
     "@mui/icons-material": "^7.3.4",
     "@emotion/react": "^11.14.0",

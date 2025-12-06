@@ -87,9 +87,9 @@ See detailed instructions in [deployment/LOCAL_MAC_SETUP.md](deployment/LOCAL_MA
 **Quick Start:**
 
 ```bash
-# 1. Install dependencies
+# 1. Install dependencies (creates .venv automatically)
 cd EET
-uv pip install -e .
+uv sync
 
 # 2. Build frontend
 cd frontend
@@ -332,10 +332,10 @@ curl http://localhost:8000/api/events/{event_id}
 lsof -i :8000
 
 # Check Python dependencies
-uv pip list
+uv run pip list
 
 # Reinstall dependencies
-uv pip install -e .
+uv sync
 ```
 
 ### Frontend Not Loading
@@ -367,10 +367,10 @@ Ensure Leaflet CSS is loaded in `frontend/app/layout.tsx`:
 
 ```bash
 # Check if Marimo is installed
-uv pip show marimo
+uv run pip show marimo
 
 # Reinstall if needed
-uv pip install marimo
+uv sync
 ```
 
 ## Production Checklist
