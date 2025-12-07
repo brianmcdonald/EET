@@ -79,7 +79,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://eet.dtm.report",        # Production frontend
-        "http://localhost:5173",         # Local development
+        "https://eet-add.dtm.report",    # Legacy production frontend
+        "http://localhost:5173",         # Vite local development
         "http://localhost:5174",         # Local development (alternate port)
     ],
     allow_credentials=True,

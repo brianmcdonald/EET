@@ -72,11 +72,8 @@ cd ~
 git clone https://github.com/your-org/EET.git
 cd EET
 
-# Install Python dependencies with UV
-uv pip install -r pyproject.toml
-
-# Or install directly
-uv pip install fastapi uvicorn pydantic marimo python-multipart
+# Install Python dependencies with UV (creates .venv automatically)
+uv sync
 
 # Build Next.js frontend
 cd frontend
