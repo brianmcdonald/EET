@@ -24,7 +24,8 @@ export interface EventData {
   eventEnd: string;
   eventType: string;
   movements: Movement[];
-  trigger: string;
+  triggers: string[];
+  displacementType: string;
   priorityNeed1: string;
   priorityNeed2: string;
   priorityNeed3: string;

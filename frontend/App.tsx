@@ -16,10 +16,12 @@ import AddIcon from '@mui/icons-material/Add';
 import DownloadIcon from '@mui/icons-material/Download';
 import SendIcon from '@mui/icons-material/Send';
 import type { EventData, Movement, Coordinates } from './types';
-import { EVENT_TYPE_OPTIONS, TRIGGER_OPTIONS, INITIAL_EVENT_DATA, COUNTRY_OPTIONS } from './constants';
+import { EventType } from './types';
+import { EVENT_TYPE_OPTIONS, TRIGGER_OPTIONS, DISPLACEMENT_TYPE_OPTIONS, INITIAL_EVENT_DATA, COUNTRY_OPTIONS } from './constants';
 import Header from './components/Header';
 import Input from './components/Input';
 import Select from './components/Select';
+import MultiSelect from './components/MultiSelect';
 import MovementCard from './components/MovementPairCard';
 import MapModal from './components/MapModal';
 
@@ -55,9 +57,24 @@ const App: React.FC = () => {
         } else {
             setFormData(prev => ({ ...prev, [name]: '' }));
         }
+    } else if (name === 'eventType') {
+        // Clear triggers and displacementType when event type changes from Displacement
+        setFormData(prev => ({
+            ...prev,
+            [name]: value,
+            triggers: value === EventType.DISPLACEMENT ? prev.triggers : [],
+            displacementType: value === EventType.DISPLACEMENT ? prev.displacementType : '',
+        }));
+        clearError('triggers');
+        clearError('displacementType');
     } else {
         setFormData(prev => ({ ...prev, [name]: value }));
     }
+  }, []);
+
+  const handleTriggersChange = useCallback((name: string, values: string[]) => {
+    clearError(name);
+    setFormData(prev => ({ ...prev, [name]: values }));
   }, []);
 
   const handleMovementChange = useCallback((index: number, field: keyof Omit<Movement, 'id'>, value: string | number | Coordinates | null) => {
@@ -121,7 +138,7 @@ const App: React.FC = () => {
   };
 
   const handleExportCSV = () => {
-    const { movements, ...eventDetails } = formData;
+    const { movements, triggers, ...eventDetails } = formData;
 
     const escapeCsvCell = (cell: any): string => {
         const cellStr = String(cell ?? '');
@@ -132,7 +149,7 @@ const App: React.FC = () => {
     };
 
     const headers = [
-        'country', 'email', 'eventStart', 'eventEnd', 'eventType', 'trigger',
+        'country', 'email', 'eventStart', 'eventEnd', 'eventType', 'triggers', 'displacementType',
         'priorityNeed1', 'priorityNeed2', 'priorityNeed3', 'narrativeSummary',
         'movement_id', 'movement_from_lat', 'movement_from_lon', 'movement_to_lat', 'movement_to_lon', 'movement_individuals'
     ];
@@ -146,7 +163,7 @@ const App: React.FC = () => {
             movement_to_lon: movement.to?.lon,
             movement_individuals: movement.individuals
         };
-        const rowData = { ...eventDetails, ...flatMovement };
+        const rowData = { ...eventDetails, triggers: triggers.join('; '), ...flatMovement };
         return headers.map(header => escapeCsvCell(rowData[header as keyof typeof rowData])).join(',');
     });
 
@@ -179,7 +196,14 @@ const App: React.FC = () => {
         newErrors.eventEnd = 'End date cannot be before start date.';
     }
     if (!formData.eventType) newErrors.eventType = 'Event type is required.';
-    if (!formData.trigger) newErrors.trigger = 'Trigger is required.';
+    if (formData.eventType === EventType.DISPLACEMENT) {
+        if (formData.triggers.length === 0) {
+            newErrors.triggers = 'At least one trigger is required for displacement events.';
+        }
+        if (!formData.displacementType) {
+            newErrors.displacementType = 'Displacement type is required for displacement events.';
+        }
+    }
     if (!formData.narrativeSummary.trim()) newErrors.narrativeSummary = 'Narrative summary is required.';
     if (!formData.priorityNeed1) newErrors.priorityNeed1 = 'Priority Need 1 is required.';
     if (!formData.priorityNeed2) newErrors.priorityNeed2 = 'Priority Need 2 is required.';
@@ -237,7 +261,12 @@ const App: React.FC = () => {
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', pb: 6 }}>
       <Header />
-      <MapModal isOpen={isMapOpen} onClose={handleMapClose} onCoordinateSelect={handleCoordinateSelect} country={formData.country} />
+      <MapModal
+        isOpen={isMapOpen}
+        onClose={handleMapClose}
+        onCoordinateSelect={handleCoordinateSelect}
+        country={COUNTRY_OPTIONS.find(c => c.value === formData.country)?.label || ''}
+      />
 
       <Container maxWidth="lg" sx={{ mt: 4 }}>
         <Box component="form" onSubmit={handleSubmit} noValidate>
@@ -264,9 +293,32 @@ const App: React.FC = () => {
                 <Grid item xs={12} sm={6}>
                   <Select label="Event Type" name="eventType" value={formData.eventType} onChange={handleInputChange} options={EVENT_TYPE_OPTIONS} required error={errors.eventType}/>
                 </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Select label="Trigger" name="trigger" value={formData.trigger} onChange={handleInputChange} options={TRIGGER_OPTIONS} required error={errors.trigger}/>
-                </Grid>
+                {formData.eventType === EventType.DISPLACEMENT && (
+                  <>
+                    <Grid item xs={12} sm={6}>
+                      <MultiSelect
+                        label="Trigger(s)"
+                        name="triggers"
+                        value={formData.triggers}
+                        onChange={handleTriggersChange}
+                        options={TRIGGER_OPTIONS}
+                        required
+                        error={errors.triggers}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <Select
+                        label="Displacement Type"
+                        name="displacementType"
+                        value={formData.displacementType}
+                        onChange={handleInputChange}
+                        options={DISPLACEMENT_TYPE_OPTIONS}
+                        required
+                        error={errors.displacementType}
+                      />
+                    </Grid>
+                  </>
+                )}
               </Grid>
             </CardContent>
           </Card>

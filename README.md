@@ -1,45 +1,35 @@
 # Emergency Event Tracking (EET)
 
-A unified web application for tracking and reporting emergency displacement events, built with FastAPI, Next.js, and Marimo.
+A web application for tracking and reporting emergency displacement events, built with React (Vite) and FastAPI.
 
 ## Architecture Overview
 
-EET is a single FastAPI application that serves:
+EET consists of two separate applications:
 
-- **Landing Page** (`/`) - Simple interface with navigation to all features
-- **Event Form** (`/add`) - Next.js-based form for reporting emergency events
-- **REST API** (`/api/*`) - FastAPI endpoints for event management
-- **Dashboard** (`/dashboard`) - Interactive Marimo dashboard for data visualization
+- **Frontend** - React/Vite SPA for submitting emergency event reports
+- **Backend** - FastAPI REST API for event management
 
 ```
 ┌─────────────────────────────────────────┐
-│         FastAPI Server (Port 8000)      │
+│     Frontend (Vite Dev: Port 5173)      │
 │                                         │
-│  ┌─────────────────────────────────┐  │
-│  │  Static Landing Page (/)         │  │
-│  └─────────────────────────────────┘  │
+│  ┌─────────────────────────────────┐   │
+│  │  Event Form                      │   │
+│  │  - Interactive Map               │   │
+│  │  - CSV/JSON Export               │   │
+│  └─────────────────────────────────┘   │
+└─────────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────┐
+│       Backend (FastAPI: Port 8000)      │
 │                                         │
-│  ┌─────────────────────────────────┐  │
-│  │  Next.js Static Export (/add)   │  │
-│  │  - Form Interface                 │  │
-│  │  - Interactive Map                │  │
-│  │  - CSV/JSON Export                │  │
-│  └─────────────────────────────────┘  │
-│                                         │
-│  ┌─────────────────────────────────┐  │
-│  │  REST API (/api/*)               │  │
-│  │  - POST /api/submit-event        │  │
-│  │  - GET /api/events               │  │
-│  │  - GET /api/events/{id}          │  │
-│  │  - GET /api/health               │  │
-│  └─────────────────────────────────┘  │
-│                                         │
-│  ┌─────────────────────────────────┐  │
-│  │  Marimo Dashboard (/dashboard)   │  │
-│  │  - Event Analytics                │  │
-│  │  - Interactive Charts             │  │
-│  │  - Data Tables                    │  │
-│  └─────────────────────────────────┘  │
+│  ┌─────────────────────────────────┐   │
+│  │  REST API                        │   │
+│  │  - POST /submit-event            │   │
+│  │  - GET /events                   │   │
+│  │  - GET /events/{id}              │   │
+│  └─────────────────────────────────┘   │
 └─────────────────────────────────────────┘
 ```
 
@@ -47,82 +37,72 @@ EET is a single FastAPI application that serves:
 
 ```
 EET/
-├── app/                      # FastAPI application
-│   ├── main.py              # Main FastAPI app with all routes
-│   ├── models.py            # Pydantic models
-│   ├── dashboard.py         # Marimo dashboard app
-│   └── static/
-│       └── landing/         # Landing page HTML
-├── frontend/                # Next.js application
-│   ├── app/                 # Next.js app directory
-│   │   ├── page.tsx        # Main form page
-│   │   ├── layout.tsx      # Root layout
-│   │   ├── globals.css     # Global styles
-│   │   └── components/     # React components
-│   ├── lib/                 # Types and constants
+├── frontend/                # React + Vite application
+│   ├── components/         # React components
+│   ├── App.tsx             # Main application component
+│   ├── types.ts            # TypeScript type definitions
+│   ├── constants.ts        # Application constants
+│   ├── index.tsx           # Application entry point
+│   ├── index.html          # HTML template
 │   ├── package.json        # Node dependencies
-│   └── next.config.js      # Next.js configuration
-├── deployment/              # Deployment configurations
-│   ├── nginx.conf          # Nginx configuration
-│   ├── eet.service         # Systemd service file
-│   ├── AWS_EC2_SETUP.md    # EC2 deployment guide
-│   └── LOCAL_MAC_SETUP.md  # Local development guide
-├── pyproject.toml           # Python dependencies (UV)
-├── CLAUDE.md                # AI assistant instructions
-└── README.md                # This file
+│   ├── vite.config.ts      # Vite configuration
+│   └── tsconfig.json       # TypeScript configuration
+├── backend/                 # FastAPI application
+│   ├── main.py             # FastAPI app with all routes
+│   ├── pyproject.toml      # Python dependencies (UV)
+│   └── uv.lock             # UV lock file
+├── CLAUDE.md               # AI assistant instructions
+└── README.md               # This file
 ```
 
 ## Quick Start
 
 ### Prerequisites
 
-- **Python 3.11+**
+- **Python 3.12+**
 - **Node.js 20+**
-- **UV** (Python package manager) - [Install UV](https://astral.sh/uv)
+- **UV** (Python package manager) - [Install UV](https://docs.astral.sh/uv/)
 
-### Local Development (Mac)
+### Local Development
 
-See detailed instructions in [deployment/LOCAL_MAC_SETUP.md](deployment/LOCAL_MAC_SETUP.md)
-
-**Quick Start:**
+**1. Backend Setup:**
 
 ```bash
-# 1. Install dependencies
-cd EET
-uv pip install -e .
+cd backend
 
-# 2. Build frontend
+# Install dependencies (creates .venv automatically)
+uv sync
+
+# Start the server
+uv run uvicorn main:app --reload
+# Server runs on http://localhost:8000
+```
+
+**2. Frontend Setup (separate terminal):**
+
+```bash
 cd frontend
-npm install
-npm run build
-cd ..
 
-# 3. Run the application
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+# Copy environment template
+cp .env.local.example .env.local
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+# App runs on http://localhost:5173
 ```
 
 Then visit:
-- **Landing:** http://localhost:8000/
-- **Add Event:** http://localhost:8000/add
-- **API Docs:** http://localhost:8000/api/docs
+- **Frontend:** http://localhost:5173
+- **API:** http://localhost:8000
+- **API Docs:** http://localhost:8000/docs
 - **Dashboard:** http://localhost:8000/dashboard
-
-### AWS EC2 Deployment
-
-See detailed instructions in [deployment/AWS_EC2_SETUP.md](deployment/AWS_EC2_SETUP.md)
-
-**Quick Summary:**
-
-1. Launch Ubuntu 22.04/24.04 EC2 instance
-2. Install Python, Node.js, Nginx, and UV
-3. Clone repository and build frontend
-4. Configure Nginx and systemd
-5. Set up SSL with Let's Encrypt
-6. Point DNS to EC2 instance
 
 ## Features
 
-### Event Submission Form (`/add`)
+### Event Submission Form
 
 - **Event Details:** Country, dates, event type, trigger
 - **Movement Tracking:** Origin/destination coordinates via interactive map
@@ -131,45 +111,29 @@ See detailed instructions in [deployment/AWS_EC2_SETUP.md](deployment/AWS_EC2_SE
 - **Export Options:** Download data as JSON or CSV
 - **Validation:** Client-side validation with helpful error messages
 
-### REST API (`/api/`)
+### REST API
 
-- **Submit Event:** `POST /api/submit-event`
-- **List Events:** `GET /api/events` (with filters)
-- **Get Event:** `GET /api/events/{id}`
-- **Health Check:** `GET /api/health`
-- **API Documentation:** `/api/docs` (Swagger UI)
-
-### Analytics Dashboard (`/dashboard`)
-
-- **Event Overview:** Total events, individuals affected, countries
-- **Charts:**
-  - Displacement by country
-  - Event type distribution
-  - Timeline analysis
-  - Trigger analysis
-- **Data Table:** Detailed event listing
-- **Real-time Updates:** Fetches live data from API
+- **Submit Event:** `POST /submit-event`
+- **List Events:** `GET /events` (with filters: country, start_date, end_date)
+- **Get Event:** `GET /events/{id}`
+- **API Documentation:** `/docs` (Swagger UI)
+- **Dashboard:** `/dashboard` (Marimo analytics dashboard)
 
 ## Technology Stack
 
 ### Backend
 - **FastAPI** - Modern Python web framework
 - **Pydantic** - Data validation using Python type annotations
+- **Marimo** - Interactive analytics dashboard
 - **Uvicorn** - ASGI server
-- **Marimo** - Interactive data app framework
-- **UV** - Fast Python package installer
+- **UV** - Fast Python package manager
 
 ### Frontend
-- **Next.js 15** - React framework with static export
-- **React 19** - UI library
+- **React 18** - UI library
+- **Vite** - Build tool and dev server
 - **Material-UI** - React component library
 - **Leaflet** - Interactive maps
 - **TypeScript** - Type-safe JavaScript
-
-### Infrastructure
-- **Nginx** - Reverse proxy and static file server
-- **Systemd** - Service management
-- **Let's Encrypt** - SSL/TLS certificates
 
 ## Data Model
 
@@ -214,14 +178,22 @@ See detailed instructions in [deployment/AWS_EC2_SETUP.md](deployment/AWS_EC2_SE
 ### Backend Development
 
 ```bash
+cd backend
+
 # Run with auto-reload
-uvicorn app.main:app --reload
+uv run uvicorn main:app --reload
 
 # Run on different port
-uvicorn app.main:app --port 8001
+uv run uvicorn main:app --port 8001
 
-# View logs
-# Logs appear in terminal
+# Run tests
+uv run pytest
+
+# Add a dependency
+uv add <package-name>
+
+# Add a dev dependency
+uv add --group dev <package-name>
 ```
 
 ### Frontend Development
@@ -231,19 +203,13 @@ cd frontend
 
 # Development mode (hot reload)
 npm run dev
-# Then visit http://localhost:3000/add
 
 # Build for production
 npm run build
-# Output: frontend/out/ directory
 
-# Preview build
+# Preview production build
 npm run preview
 ```
-
-### Dashboard Development
-
-Edit `app/dashboard.py` and refresh the dashboard page. Marimo supports hot reloading.
 
 ## Configuration
 
@@ -251,38 +217,25 @@ Edit `app/dashboard.py` and refresh the dashboard page. Marimo supports hot relo
 
 The backend currently uses in-memory storage. No configuration required.
 
-For production database integration, create `.env`:
-
-```bash
-DATABASE_URL=postgresql://user:pass@localhost/eet
-```
+CORS is configured in `backend/main.py` to allow:
+- `https://eet-add.dtm.report` (production)
+- `http://localhost:5173` (development)
 
 ### Frontend Environment
 
 Create `frontend/.env.local`:
 
 ```bash
-# For local development
-NEXT_PUBLIC_API_URL=http://localhost:8000
-
-# For production
-NEXT_PUBLIC_API_URL=https://eet.dtm.report
+# API URL (defaults to http://localhost:8000)
+API_URL=http://localhost:8000
 ```
-
-### Nginx Configuration
-
-Production nginx config is in `deployment/nginx.conf`. Key settings:
-
-- Proxies all requests to FastAPI (port 8000)
-- WebSocket support for Marimo dashboard
-- SSL/TLS configuration for HTTPS
 
 ## API Examples
 
 ### Submit an Event
 
 ```bash
-curl -X POST http://localhost:8000/api/submit-event \
+curl -X POST http://localhost:8000/submit-event \
   -H "Content-Type: application/json" \
   -d '{
     "country": "SYR",
@@ -308,34 +261,34 @@ curl -X POST http://localhost:8000/api/submit-event \
 
 ```bash
 # All events
-curl http://localhost:8000/api/events
+curl http://localhost:8000/events
 
 # Filter by country
-curl "http://localhost:8000/api/events?country=SYR"
+curl "http://localhost:8000/events?country=SYR"
 
 # Filter by date range
-curl "http://localhost:8000/api/events?start_date=2025-01-01&end_date=2025-12-31"
+curl "http://localhost:8000/events?eventStart=2025-01-01&eventEnd=2025-12-31"
 ```
 
 ### Get Single Event
 
 ```bash
-curl http://localhost:8000/api/events/{event_id}
+curl http://localhost:8000/events/{event_id}
 ```
 
 ## Troubleshooting
 
-### Application Won't Start
+### Backend Won't Start
 
 ```bash
+cd backend
+
 # Check if port 8000 is in use
 lsof -i :8000
 
-# Check Python dependencies
-uv pip list
-
 # Reinstall dependencies
-uv pip install -e .
+rm -rf .venv
+uv sync
 ```
 
 ### Frontend Not Loading
@@ -343,102 +296,28 @@ uv pip install -e .
 ```bash
 cd frontend
 
-# Rebuild frontend
-rm -rf .next out node_modules
+# Reinstall dependencies
+rm -rf node_modules
 npm install
-npm run build
-
-# Check if build succeeded
-ls -la out/
 ```
 
 ### Map Not Working
 
-Ensure Leaflet CSS is loaded in `frontend/app/layout.tsx`:
-
-```tsx
-<link
-  rel="stylesheet"
-  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-/>
-```
-
-### Dashboard Not Loading
-
-```bash
-# Check if Marimo is installed
-uv pip show marimo
-
-# Reinstall if needed
-uv pip install marimo
-```
-
-## Production Checklist
-
-- [ ] SSL certificate configured (Let's Encrypt)
-- [ ] Nginx properly configured and running
-- [ ] Systemd service enabled and running
-- [ ] DNS pointing to server
-- [ ] Firewall rules configured (80, 443)
-- [ ] Frontend built and deployed
-- [ ] Environment variables set
-- [ ] Logs being monitored
-- [ ] Backups configured
-- [ ] CloudWatch/monitoring set up
-
-## Performance
-
-- **Static Export:** Next.js builds to static files for fast loading
-- **FastAPI:** Async Python framework for high performance
-- **In-memory Storage:** Fast but non-persistent (replace with database for production)
-- **Nginx:** Efficient static file serving and request proxying
-
-## Security
-
-- HTTPS/SSL enforced in production
-- CORS configured for specific origins
-- Input validation via Pydantic
-- Rate limiting (recommended for production)
-- No sensitive data logging
-
-## Roadmap
-
-- [ ] Database integration (PostgreSQL)
-- [ ] User authentication
-- [ ] Advanced filtering and search
-- [ ] Export to additional formats (Excel, GeoJSON)
-- [ ] Email notifications
-- [ ] API rate limiting
-- [ ] Automated testing
-- [ ] Docker containerization
-- [ ] Multi-language support
+Leaflet CSS should be loaded via CDN in `frontend/index.html`.
 
 ## Contributing
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/your-feature`
 3. Make your changes
-4. Run tests (when available)
-5. Commit: `git commit -m "Add your feature"`
-6. Push: `git push origin feature/your-feature`
-7. Open a Pull Request
+4. Commit: `git commit -m "Add your feature"`
+5. Push: `git push origin feature/your-feature`
+6. Open a Pull Request
 
 ## Documentation
 
-- [Local Mac Setup Guide](deployment/LOCAL_MAC_SETUP.md)
-- [AWS EC2 Deployment Guide](deployment/AWS_EC2_SETUP.md)
-- [AI Assistant Instructions](CLAUDE.md)
-- [API Documentation](http://localhost:8000/api/docs) (when running)
-
-## Support
-
-- **Issues:** Open an issue on GitHub
-- **Questions:** Check existing issues or documentation
-- **Contributions:** PRs welcome!
-
-## License
-
-[Add your license here]
+- [Development Guide](CLAUDE.md)
+- [API Documentation](http://localhost:8000/docs) (when running)
 
 ## Acknowledgments
 
@@ -446,9 +325,4 @@ uv pip install marimo
 - **OpenStreetMap** - Map tiles and geocoding
 - **Leaflet** - Interactive mapping library
 - **FastAPI** - Modern Python web framework
-- **Next.js** - React framework
-- **Marimo** - Interactive data apps
-
----
-
-**Emergency Event Tracking** - Powered by FastAPI, Next.js, and Marimo
+- **Vite** - Frontend build tool

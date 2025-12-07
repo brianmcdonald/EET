@@ -9,11 +9,19 @@ export const EVENT_TYPE_OPTIONS = [
 ];
 
 export const TRIGGER_OPTIONS = [
-    { value: '', label: 'Select a trigger...' },
-    { value: 'insecurity', label: 'Insecurity' },
-    { value: 'conflict', label: 'Conflict' },
-    { value: 'natural_disaster', label: 'Natural Disaster' },
-    { value: 'other', label: 'Other' },
+    { value: 'armed_conflict', label: 'Armed conflict' },
+    { value: 'generalised_violence', label: 'Generalised violence' },
+    { value: 'human_rights_violations', label: 'Violations of human rights' },
+    { value: 'disasters', label: 'Natural or human-made disasters' },
+    { value: 'other_forced', label: 'Other forced evictions or displacements' },
+];
+
+export const DISPLACEMENT_TYPE_OPTIONS = [
+    { value: '', label: 'Select displacement type...' },
+    { value: 'mostly_initial', label: 'Mostly initial displacement' },
+    { value: 'secondary_multiple', label: 'Secondary (multiple) displacement' },
+    { value: 'mixed', label: 'Mixed' },
+    { value: 'do_not_know', label: 'Do not know' },
 ];
 
 export const INITIAL_EVENT_DATA = {
@@ -23,7 +31,8 @@ export const INITIAL_EVENT_DATA = {
   eventEnd: '',
   eventType: '',
   movements: [{ id: crypto.randomUUID(), from: null, to: null, individuals: 0 }],
-  trigger: '',
+  triggers: [] as string[],
+  displacementType: '',
   priorityNeed1: '',
   priorityNeed2: '',
   priorityNeed3: '',

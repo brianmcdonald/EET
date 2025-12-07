@@ -18,9 +18,12 @@ dist/
 build/
 *.egg
 
-# UV
-.uv/
-uv.lock
+# Pixi
+.pixi/
+pixi.lock
+
+# UV virtual environment
+.venv/
 
 # Environment variables
 .env

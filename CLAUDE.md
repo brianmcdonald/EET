@@ -27,8 +27,8 @@ EET/
 │   └── tsconfig.json   # TypeScript configuration
 ├── backend/            # FastAPI backend application
 │   ├── main.py         # FastAPI application
-│   ├── pixi.toml       # Pixi project configuration
-│   └── pixi.lock       # Pixi lock file
+│   ├── pyproject.toml  # Python project configuration (UV)
+│   └── uv.lock         # UV lock file
 └── CLAUDE.md           # This file
 ```
 
@@ -48,12 +48,12 @@ cp .env.local.example .env.local
 npm install
 ```
 
-2. **Backend Setup:**
+2. **Backend Setup (requires [uv](https://docs.astral.sh/uv/)):**
 ```bash
 cd backend
 
-# Install dependencies via pixi
-pixi install
+# Install dependencies (creates .venv automatically)
+uv sync
 ```
 
 ### Running the Application
@@ -61,7 +61,7 @@ pixi install
 **Start Backend (Terminal 1):**
 ```bash
 cd backend
-pixi run uvicorn main:app --reload
+uv run uvicorn main:app --reload
 # Server will run on http://localhost:8000
 ```
 
@@ -86,7 +86,16 @@ npm run preview
 **Backend:**
 ```bash
 # Run with specific host/port
-pixi run uvicorn main:app --host 0.0.0.0 --port 8000
+uv run uvicorn main:app --host 0.0.0.0 --port 8000
+
+# Run tests
+uv run pytest
+
+# Add a new dependency
+uv add <package-name>
+
+# Add a dev dependency
+uv add --group dev <package-name>
 ```
 
 ## Architecture
@@ -105,10 +114,13 @@ pixi run uvicorn main:app --host 0.0.0.0 --port 8000
 
 ### Backend Structure (backend/)
 
-- **main.py**: FastAPI application with three endpoints:
+- **main.py**: FastAPI application with endpoints:
+  - `GET /`: API info and available endpoints
   - `POST /submit-event`: Create new emergency event
   - `GET /events`: List all events (with optional filters: country, start_date, end_date)
   - `GET /events/{event_id}`: Retrieve specific event by ID
+  - `/dashboard`: Marimo analytics dashboard (mounted ASGI app)
+- **dashboard.py**: Marimo notebook for event analytics
 - **In-memory storage**: Uses dictionary for event storage (no database)
 
 ### Data Flow
@@ -128,7 +140,7 @@ pixi run uvicorn main:app --host 0.0.0.0 --port 8000
 - **H3 Geospatial**: Frontend includes h3-js library (imported but usage not yet implemented in current code)
 - **Gemini API**: Vite config loads `GEMINI_API_KEY` from `frontend/.env.local` (feature not yet integrated)
 - **API Configuration**: Frontend uses `API_URL` environment variable (defaults to http://localhost:8000)
-- **CORS**: Backend configured with CORS middleware to allow frontend requests (currently allows all origins)
+- **CORS**: Backend configured with CORS middleware allowing production frontend (eet-add.dtm.report) and localhost:5173
 - **Path Alias**: Both TypeScript and Vite use `@/*` alias pointing to frontend root
 - **Strict TypeScript**: Enabled with noUnusedLocals, noUnusedParameters, strict mode
 
@@ -164,7 +176,7 @@ Frontend uses React hooks (useState, useCallback, useRef) with controlled compon
 2. Frontend is configured via `frontend/.env.local` with `API_URL` environment variable
 3. For local development, `API_URL` should be `http://localhost:8000` (this is the default)
 4. For production, update `API_URL` to your deployed backend URL
-5. The backend CORS configuration currently allows all origins (`allow_origins=["*"]`). For production, restrict this to your frontend domain in `backend/main.py`
+5. The backend CORS configuration allows `eet-add.dtm.report` and `localhost:5173`. Update `backend/main.py` if additional origins are needed
 
 ### Deployment
 
