@@ -108,15 +108,15 @@ def _(events_df, mo, datetime, timedelta, json):
         countries = sorted(events_df["country"].unique().to_list())
         event_types = sorted(events_df["event_type"].unique().to_list())
         # Extract unique triggers from JSON arrays
-        all_triggers = set()
-        for triggers_json in events_df["triggers"].to_list():
-            if triggers_json:
+        _all_triggers = set()
+        for _triggers_json in events_df["triggers"].to_list():
+            if _triggers_json:
                 try:
-                    triggers_list = json.loads(triggers_json)
-                    all_triggers.update(triggers_list)
+                    _triggers_list = json.loads(_triggers_json)
+                    _all_triggers.update(_triggers_list)
                 except (json.JSONDecodeError, TypeError):
                     pass
-        triggers = sorted(all_triggers)
+        triggers = sorted(_all_triggers)
     else:
         min_date = (datetime.now() - timedelta(days=365)).date()
         max_date = datetime.now().date()
@@ -364,17 +364,17 @@ def _(filtered_df, alt, json, pl):
     # Bar chart: Events by Trigger (handles JSON array of triggers)
     if filtered_df.height > 0:
         # Flatten triggers from JSON arrays
-        all_triggers = []
-        for triggers_json in filtered_df["triggers"].to_list():
-            if triggers_json:
+        _all_triggers = []
+        for _triggers_json in filtered_df["triggers"].to_list():
+            if _triggers_json:
                 try:
-                    triggers_list = json.loads(triggers_json)
-                    all_triggers.extend(triggers_list)
+                    _triggers_list = json.loads(_triggers_json)
+                    _all_triggers.extend(_triggers_list)
                 except (json.JSONDecodeError, TypeError):
                     pass
 
-        if all_triggers:
-            _triggers_df = pl.DataFrame({"trigger": all_triggers})
+        if _all_triggers:
+            _triggers_df = pl.DataFrame({"trigger": _all_triggers})
             _trigger_counts = _triggers_df.group_by("trigger").len().rename({"len": "count"})
 
             trigger_chart = alt.Chart(alt.Data(values=[
